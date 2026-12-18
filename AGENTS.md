@@ -13,13 +13,13 @@ Cerințele complete și baremul sunt în [docs/Topic.md](docs/Topic.md). Citeșt
 
 ## Structura livrabilului
 
-Proiectul se predă ca arhivă `6_1075_ROBESCU_Matei-Gabriel.zip` cu:
+Proiectul se predă ca arhivă `6_1075_ROBESCU_MATEI_GABRIEL.zip` cu:
 
 ```
 media/                              # imagini, sunete, video, fișiere de date
-6_1075_ROBESCU_Matei-Gabriel.html   # tot codul HTML
-6_1075_ROBESCU_Matei-Gabriel.css    # tot codul CSS
-6_1075_ROBESCU_Matei-Gabriel.js     # tot codul JavaScript
+6_1075_ROBESCU_MATEI_GABRIEL.html   # tot codul HTML
+6_1075_ROBESCU_MATEI_GABRIEL.css    # tot codul CSS
+6_1075_ROBESCU_MATEI_GABRIEL.js     # tot codul JavaScript
 ```
 
 - Doar cele trei fișiere `.html`, `.css`, `.js` intră în evaluare, deci codul nu se împarte în alte fișiere.

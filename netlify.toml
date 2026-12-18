@@ -5,5 +5,5 @@
 # pagina principala nu se numeste index.html, asa ca / trimite la ea
 [[redirects]]
   from = "/"
-  to = "/6_1075_ROBESCU_Matei-Gabriel.html"
+  to = "/6_1075_ROBESCU_MATEI_GABRIEL.html"
   status = 200
