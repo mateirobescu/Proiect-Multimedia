@@ -1,5 +1,3 @@
-/* ---------- tipuri ---------- */
-
 /**
  * Numele unei unelte: "select", "line", "ellipse", "rect" sau "path".
  * @typedef {string} Tool
@@ -101,8 +99,6 @@ const state = {
   drag: null,
 };
 
-/* ---------- elemente din pagina ---------- */
-
 /**
  * Ia un element din pagina si verifica sa fie de tipul cerut,
  * ca sa nu lucrez cu null sau cu tipul gresit.
@@ -126,8 +122,6 @@ const strokeWidthInput = getElement('#stroke-width', HTMLInputElement);
 const fillColorInput = getElement('#fill-color', HTMLInputElement);
 const fillNoneInput = getElement('#fill-none', HTMLInputElement);
 const statusText = getElement('#status', HTMLElement);
-
-/* ---------- helperi ---------- */
 
 /**
  * Verifica daca un string e o unealta valida.
@@ -215,15 +209,12 @@ function projectOnSegment(p, a, b) {
   const abx = b.x - a.x;
   const aby = b.y - a.y;
   const lengthSquared = abx * abx + aby * aby;
-  // t = cat de departe pe segment cade proiectia (0 = in a, 1 = in b)
   const t = lengthSquared === 0
     ? 0
     : Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby) / lengthSquared));
   const point = { x: a.x + t * abx, y: a.y + t * aby };
   return { distance: Math.hypot(p.x - point.x, p.y - point.y), point };
 }
-
-/* ---------- panoul de proprietati ---------- */
 
 /**
  * Citeste valorile din panoul de proprietati in state.style.
@@ -233,7 +224,6 @@ function readStyleFromInputs() {
   const width = Number(strokeWidthInput.value);
   state.style = {
     stroke: strokeColorInput.value,
-    // grosimea ramane intre 1 si 50, orice altceva devine 1
     strokeWidth: Number.isFinite(width) && width >= 1 ? Math.min(width, 50) : 1,
     fill: fillNoneInput.checked ? 'none' : fillColorInput.value,
   };
@@ -276,8 +266,6 @@ function onStyleChange() {
     pushHistory();
   }
 }
-
-/* ---------- history, undo, salvare automata ---------- */
 
 /**
  * Salveaza starea curenta a desenului in history si in Web Storage.
@@ -327,7 +315,6 @@ function restoreSnapshot(markup) {
  */
 function undo(steps) {
   cancelPath();
-  // prima stare din history (desenul de la pornire) nu se poate anula
   const count = Math.min(steps, state.history.length - 1);
   if (count < 1) {
     return;
@@ -349,7 +336,6 @@ function saveToStorage() {
   try {
     localStorage.setItem(STORAGE_KEY, layer.innerHTML);
   } catch {
-    // storage plin sau blocat, nu stric nimic, doar nu se mai salveaza
   }
 }
 
@@ -364,11 +350,8 @@ function loadFromStorage() {
       restoreSnapshot(saved);
     }
   } catch {
-    // storage blocat, pornesc cu desen gol
   }
 }
-
-/* ---------- selectie ---------- */
 
 /**
  * Citeste punctele unei cai din atributul "d" (formatul scris de renderPath).
@@ -570,7 +553,6 @@ function editPathWithDoubleClick(event) {
   const points = readPathPoints(element);
 
   if (target instanceof SVGCircleElement && target.classList.contains('handle')) {
-    // o cale are nevoie de minim 2 puncte
     if (points.length > 2) {
       points.splice(Number(target.dataset.index), 1);
       commitPathPoints(element, points);
@@ -580,7 +562,6 @@ function editPathWithDoubleClick(event) {
 
   if (target === element) {
     const click = getSvgPoint(event);
-    // caut segmentul cel mai apropiat de click si pun punctul nou pe el
     let bestIndex = 0;
     let bestDistance = Infinity;
     let bestPoint = click;
@@ -602,15 +583,12 @@ function editPathWithDoubleClick(event) {
   }
 }
 
-/* ---------- unelte ---------- */
-
 /**
  * Schimba unealta activa si actualizeaza butoanele.
  * @param {Tool} tool
  * @returns {void}
  */
 function setTool(tool) {
-  // daca eram la jumatatea unei cai, o las asa cum e
   finishPath(false);
   if (tool !== 'select') {
     select(null);
@@ -624,8 +602,6 @@ function setTool(tool) {
   }
   statusText.textContent = TOOL_HINTS[tool];
 }
-
-/* ---------- linie, elipsa, dreptunghi ---------- */
 
 /**
  * Incepe o figura noua la punctul unde s-a apasat.
@@ -673,7 +649,6 @@ function updateShapeDraft(draft, point) {
       height: Math.abs(point.y - start.y),
     });
   } else {
-    // ce a ramas e elipsa: centrul e la mijlocul "dreptunghiului" tras
     setAttributes(element, {
       cx: (start.x + point.x) / 2,
       cy: (start.y + point.y) / 2,
@@ -682,8 +657,6 @@ function updateShapeDraft(draft, point) {
     });
   }
 }
-
-/* ---------- cale (path) ---------- */
 
 /**
  * Scrie atributul "d" al caii din lista de puncte (segmente drepte).
@@ -746,15 +719,12 @@ function cancelPath() {
   state.pathDraft = null;
 }
 
-/* ---------- evenimente pe canvas ---------- */
-
 /**
  * Apasare mouse pe canvas: incepe o figura, adauga un punct la cale sau selecteaza.
  * @param {PointerEvent} event
  * @returns {void}
  */
 function onPointerDown(event) {
-  // doar click stanga
   if (event.button !== 0) {
     return;
   }
@@ -766,7 +736,6 @@ function onPointerDown(event) {
     case 'rect':
     case 'ellipse':
       state.shapeDraft = createShapeDraft(tool, point);
-      // asa primesc pointermove/pointerup si cand mouse-ul iese din canvas
       canvas.setPointerCapture(event.pointerId);
       break;
     case 'path':
@@ -791,7 +760,6 @@ function onPointerMove(event) {
   } else if (state.drag !== null) {
     applyDrag(state.drag, point);
   } else if (state.pathDraft !== null) {
-    // desenez si segmentul pana la mouse, dar fara sa-l salvez in lista
     renderPath(state.pathDraft.element, [...state.pathDraft.points, point]);
   }
 }
@@ -812,7 +780,6 @@ function onPointerUp(event) {
     const end = getSvgPoint(event);
     const distance = Math.hypot(end.x - draft.start.x, end.y - draft.start.y);
     if (distance < MIN_SHAPE_SIZE) {
-      // a fost doar un click
       draft.element.remove();
     } else {
       pushHistory();
@@ -848,7 +815,6 @@ function onDoubleClick(event) {
  * @returns {void}
  */
 function onKeyDown(event) {
-  // nu ma bag cand scrie omul intr-un camp din panou
   if (event.target instanceof HTMLInputElement) {
     return;
   }
@@ -865,8 +831,6 @@ function onKeyDown(event) {
     undo(1);
   }
 }
-
-/* ---------- export si salvare ---------- */
 
 /**
  * Face textul unui fisier SVG complet doar din desen (fara cadrul de selectie).
@@ -918,7 +882,6 @@ function exportRaster(format) {
     if (context === null) {
       return;
     }
-    // fundal alb, altfel jpeg-ul iese negru unde nu e desen
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, width, height);
     context.drawImage(image, 0, 0, width, height);
@@ -947,8 +910,6 @@ function saveSvg() {
   const markup = `<?xml version="1.0" encoding="UTF-8"?>\n${buildSvgMarkup()}`;
   downloadBlob(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), 'desen.svg');
 }
-
-/* ---------- legarea evenimentelor ---------- */
 
 /**
  * Pune toti listenerii; se apeleaza o singura data la pornire.
@@ -986,7 +947,6 @@ function init() {
   readStyleFromInputs();
   setTool('select');
 
-  // desenul salvat data trecuta (daca exista) e starea de la care pornesc
   loadFromStorage();
   state.history = [layer.innerHTML];
 }

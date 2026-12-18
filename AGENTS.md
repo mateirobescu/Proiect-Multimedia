@@ -31,7 +31,7 @@ media/                              # imagini, sunete, video, fișiere de date
 Proiectul **cere cod comentat**, deci:
 
 - Comentariile sunt in romana, **fara diacritice** (ca sa nu apara probleme de encoding), intr-un ton relaxat, ca niste notite scurte.
-- Codul nou sau modificat se comenteaza: ce face fiecare functie si de ce, nu fiecare linie.
+- Se comenteaza doar prin documentatie JSDoc (functii, `@typedef`, constante): ce face fiecare si de ce. Fara comentarii inline (`//`) si fara separatoare de sectiuni in `.js`.
 - Comentariile existente nu se sterg si nu se rescriu fara cerere explicita.
 - Nu se adauga comentarii in cod pe care nu il modifici.
 

@@ -39,3 +39,6 @@ build/
 *.log
 *.tmp
 .tmp/
+
+# Arhiva de predat
+*.zip
