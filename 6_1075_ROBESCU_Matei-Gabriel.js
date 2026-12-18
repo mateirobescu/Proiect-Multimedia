@@ -1,9 +1,9 @@
-// @ts-check
-
 /* ---------- tipuri ---------- */
 
-/** @typedef {'line' | 'ellipse' | 'rect'} ShapeTool uneltele care se deseneaza prin tragere */
-/** @typedef {'select' | 'path' | ShapeTool} Tool */
+/**
+ * Numele unei unelte: "select", "line", "ellipse", "rect" sau "path".
+ * @typedef {string} Tool
+ */
 
 /**
  * Un punct in coordonatele desenului (cele din viewBox).
@@ -23,7 +23,7 @@
 /**
  * Figura (linie / dreptunghi / elipsa) care se deseneaza acum, cat tin mouse-ul apasat.
  * @typedef {Object} ShapeDraft
- * @property {SVGLineElement | SVGRectElement | SVGEllipseElement} element
+ * @property {(SVGLineElement|SVGRectElement|SVGEllipseElement)} element
  * @property {Point} start unde am apasat prima data
  */
 
@@ -36,8 +36,13 @@
 
 /**
  * Ce se trage acum cu mouse-ul in modul selectie: toata figura sau un singur punct de cale.
- * @typedef {{type: 'move', last: Point, moved: boolean}
- *   | {type: 'handle', element: SVGPathElement, index: number, points: Point[], moved: boolean}} Drag
+ * @typedef {Object} Drag
+ * @property {string} type "move" (toata figura) sau "handle" (un punct de cale)
+ * @property {boolean} moved true daca mouse-ul s-a miscat de la apasare
+ * @property {Point} [last] ultima pozitie a mouse-ului (doar la "move")
+ * @property {SVGPathElement} [element] calea al carei punct se trage (doar la "handle")
+ * @property {number} [index] ce punct din cale se trage (doar la "handle")
+ * @property {Point[]} [points] punctele caii (doar la "handle")
  */
 
 /**
@@ -45,11 +50,11 @@
  * @typedef {Object} EditorState
  * @property {Tool} tool unealta activa
  * @property {ShapeStyle} style stilul pentru figurile noi
- * @property {SVGGraphicsElement | null} selected figura selectata acum
+ * @property {?SVGGraphicsElement} selected figura selectata acum (null daca nu e niciuna)
  * @property {string[]} history snapshot-uri ale desenului; ultimul e starea curenta
- * @property {ShapeDraft | null} shapeDraft figura in curs de desenare
- * @property {PathDraft | null} pathDraft calea in curs de desenare
- * @property {Drag | null} drag mutarea in curs
+ * @property {?ShapeDraft} shapeDraft figura in curs de desenare (null daca nu desenez)
+ * @property {?PathDraft} pathDraft calea in curs de desenare (null daca nu desenez)
+ * @property {?Drag} drag mutarea in curs (null daca nu trag nimic)
  */
 
 /** namespace-ul care trebuie la createElementNS pentru elemente SVG */
@@ -73,10 +78,10 @@ const ALLOWED_ATTRIBUTES = [
   'stroke', 'stroke-width', 'fill', 'stroke-linecap', 'stroke-linejoin',
 ];
 
-/** @type {readonly Tool[]} */
+/** @type {Tool[]} */
 const TOOLS = ['select', 'line', 'ellipse', 'rect', 'path'];
 
-/** @type {Record<Tool, string>} textul din status pentru fiecare unealta */
+/** @type {Object<string, string>} textul din status pentru fiecare unealta */
 const TOOL_HINTS = {
   select: 'Selectie: click = alege, trage = muta, Delete = sterge. La cale: trage manerele, dublu-click pe maner = scoate punct, dublu-click pe cale = adauga punct',
   line: 'Unealta: linie (trage cu mouse-ul)',
@@ -101,10 +106,9 @@ const state = {
 /**
  * Ia un element din pagina si verifica sa fie de tipul cerut,
  * ca sa nu lucrez cu null sau cu tipul gresit.
- * @template {Element} T
  * @param {string} selector selector CSS
- * @param {new () => T} type clasa asteptata (ex. HTMLButtonElement)
- * @returns {T}
+ * @param {Function} type clasa asteptata (ex. HTMLButtonElement)
+ * @returns {Element} elementul gasit, de tipul cerut in type
  */
 function getElement(selector, type) {
   const element = document.querySelector(selector);
@@ -126,9 +130,9 @@ const statusText = getElement('#status', HTMLElement);
 /* ---------- helperi ---------- */
 
 /**
- * Verifica daca un string e o unealta valida (type guard).
- * @param {string | undefined} value
- * @returns {value is Tool}
+ * Verifica daca un string e o unealta valida.
+ * @param {(string|undefined)} value
+ * @returns {boolean}
  */
 function isTool(value) {
   return TOOLS.some((tool) => tool === value);
@@ -137,7 +141,7 @@ function isTool(value) {
 /**
  * Pune mai multe atribute deodata pe un element.
  * @param {Element} element
- * @param {Record<string, string | number>} attributes
+ * @param {Object<string, (string|number)>} attributes
  * @returns {void}
  */
 function setAttributes(element, attributes) {
@@ -190,9 +194,8 @@ function applyStyle(element, style) {
 
 /**
  * Creeaza un element SVG nou, cu stilul curent, si il pune in desen.
- * @template {keyof SVGElementTagNameMap} K
- * @param {K} tag numele elementului (ex. "line")
- * @returns {SVGElementTagNameMap[K]}
+ * @param {string} tag numele elementului (ex. "line")
+ * @returns {SVGElement} elementul creat, de tipul cerut de tag
  */
 function createSvgElement(tag) {
   const element = document.createElementNS(SVG_NS, tag);
@@ -419,7 +422,7 @@ function renderOverlay() {
 
 /**
  * Selecteaza o figura (sau nimic, cu null).
- * @param {SVGGraphicsElement | null} element
+ * @param {?SVGGraphicsElement} element figura de selectat, sau null ca sa deselectez
  * @returns {void}
  */
 function select(element) {
@@ -626,7 +629,7 @@ function setTool(tool) {
 
 /**
  * Incepe o figura noua la punctul unde s-a apasat.
- * @param {ShapeTool} tool
+ * @param {string} tool "line", "rect" sau "ellipse"
  * @param {Point} start
  * @returns {ShapeDraft}
  */
@@ -897,7 +900,7 @@ function downloadBlob(blob, filename) {
 /**
  * Exporta desenul ca imagine raster: pun SVG-ul intr-un <img>, il desenez
  * pe un <canvas> HTML cu fundal alb si salvez rezultatul.
- * @param {'png' | 'jpeg'} format
+ * @param {string} format "png" sau "jpeg"
  * @returns {void}
  */
 function exportRaster(format) {

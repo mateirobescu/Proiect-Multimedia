@@ -35,17 +35,16 @@ Proiectul **cere cod comentat**, deci:
 - Comentariile existente nu se sterg si nu se rescriu fara cerere explicita.
 - Nu se adauga comentarii in cod pe care nu il modifici.
 
-## Type safety cu JSDoc (important)
+## Documentare cu JSDoc (important)
 
-JavaScript-ul trebuie sa fie cat mai sigur din punct de vedere al tipurilor, fara TypeScript si fara build step, doar cu JSDoc verificat de editor:
+Functiile si structurile de date se documenteaza cu **JSDoc clasic** (`@param`, `@returns`, `@typedef`), fara TypeScript: nu se foloseste `// @ts-check`, nu exista `jsconfig.json`/`tsconfig.json`, iar tipurile sunt doar documentatie.
 
-- Prima linie din fisierul `.js` este `// @ts-check`.
-- Fiecare functie are JSDoc cu `@param` si `@returns` cu tipuri explicite.
-- Structurile de date (figuri, stare editor, intrari de undo) se definesc cu `@typedef`; uniunile de tipuri se folosesc pentru variante (ex. `'line' | 'ellipse' | 'rect' | 'path'`).
-- Variabilele care nu au tip evident au `@type`; elementele luate din DOM se castuiesc explicit (`/** @type {SVGSVGElement} */`) dupa o verificare, nu pe incredere.
-- Se evita `any`, `Object` si `Function`; se verifica `null` pentru `querySelector` si `getElementById`.
-- Constantele se declara cu `const`, iar obiectele de tip enum cu `@enum` sau `Object.freeze`.
-- Verificarea e configurata in `jsconfig.json` (`checkJs` si `strict`). Fisierul nu face parte din arhiva predata; codul trebuie sa ramana corect si fara el.
+- Fiecare functie are JSDoc cu `@param` si `@returns` cu tipuri (`{string}`, `{number}`, `{boolean}`, `{void}`, `{Point[]}` etc.).
+- Structurile de date (figuri, starea editorului, drag-ul in curs) se definesc cu `@typedef {Object}` si `@property`.
+- Se foloseste doar sintaxa JSDoc: uniuni cu paranteze `{(string|number)}`, valori care pot fi null cu `{?Tip}`, parametri optionali cu `[nume]`, obiecte cu `{Object<string, number>}`.
+- Nu se folosesc constructii TypeScript in comentarii (`@template`, `readonly`, tipuri literale `'a' | 'b'`, `value is X`, `Record<...>`); valorile permise se scriu in descriere.
+- Variabilele care nu au tip evident au `@type`.
+- Elementele din DOM se verifica pe runtime (`instanceof`, test pentru `null`) inainte sa fie folosite.
 - Comentariile JSDoc respecta aceleasi reguli ca restul comentariilor (romana, fara diacritice).
 
 ## Reguli stricte (integritate academică)
